@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Elvan & Devran - Günlük Özet</title>
+  <style>
+    body { font-family: sans-serif; max-width: 900px; margin: 24px auto; padding: 0 16px; color: #222; }
+    h1 { color: #855cd6; }
+    table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; font-size: 14px; }
+    th { background: #f5f0ff; }
+  </style>
+</head>
+<body>
+  <h1>Scratch AI Öğretmen — Günlük Özet</h1>
+  <div id="content">Yükleniyor...</div>
+  <script>
+    fetch("https://zeynepzelis44--scratch-ai-tutor-fastapi-app.us-east.modal.run/api/tutor/summary")
+      .then(r => r.json())
+      .then(d => {
+        const esc = s => String(s || "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+        const students = Object.entries(d.student_counts || {}).map(([k,v]) => `<li><b>${esc(k)}</b>: ${v} soru</li>`).join("") || "<li>Kayıt yok</li>";
+        const topics = Object.entries(d.topic_counts || {}).map(([k,v]) => `<li><b>${esc(k)}</b>: ${v} soru</li>`).join("") || "<li>Kayıt yok</li>";
+        const rows = (d.recent_events || []).slice().reverse().map(ev =>
+          `<tr><td>${esc((ev.timestamp||"").slice(0,19).replace("T"," "))}</td><td>${esc(ev.student)}</td><td>${esc(ev.summary_tag)}</td><td>${esc(ev.question)}</td></tr>`
+        ).join("") || "<tr><td colspan='4'>Henüz soru yok.</td></tr>";
+        document.getElementById("content").innerHTML = `
+          <p>Toplam soru: <b>${d.total_questions || 0}</b></p>
+          <h3>Öğrenci Dağılımı</h3><ul>${students}</ul>
+          <h3>Konu Dağılımı</h3><ul>${topics}</ul>
+          <h3>Son Sorular</h3>
+          <table><thead><tr><th>Zaman (UTC)</th><th>Öğrenci</th><th>Konu</th><th>Soru</th></tr></thead><tbody>${rows}</tbody></table>`;
+      })
+      .catch(() => { document.getElementById("content").textContent = "Özet yüklenemedi."; });
+  </script>
+</body>
+</html>
